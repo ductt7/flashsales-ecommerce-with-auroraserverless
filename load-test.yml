@@ -1,0 +1,27 @@
+config:
+  target: ""  # change to your API Gateway URL
+  phases:
+    - duration: 60
+      arrivalRate: 10
+      name: "Warm-up (slow ramp)"
+    - duration: 240   # 4 mins to scale
+      arrivalRate: 100
+      rampTo: 400     # Rampup to 400 req/s
+      name: "Flash Sale Peak – High Load"
+    - duration: 120
+      arrivalRate: 20
+      name: "Cooldown"
+  http:
+    timeout: 30     # Increase timeout
+  defaults:
+    headers:
+      Content-Type: "application/json"
+
+scenarios:
+  - name: "Place Order"
+    flow:
+      - post:
+          url: "/"
+          json: {}  
+          expect:
+            - statusCode: 200
